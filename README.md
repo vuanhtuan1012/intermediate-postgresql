@@ -1,6 +1,7 @@
 # Intermediate PostgreSQL  <!-- omit in toc -->
 
 - [SQL Techniques](#sql-techniques)
+  - [Altering Table Schema](#altering-table-schema)
   - [Dates](#dates)
 - [Using SQL Techniques](#using-sql-techniques)
 - [Text in PostgreSQL](#text-in-postgresql)
@@ -8,6 +9,108 @@
 
 
 ## SQL Techniques
+
+### Altering Table Schema
+- `ALTER TABLE` is used to **modify the structure** of an existing table **without deleting** the table or its data.
+- Actions on a table:
+  - `CREATE TABLE`: creates a new table. *For example:*
+
+    ```sql
+    CREATE TABLE employee (
+      id SERIAL,
+      oops TEXT,
+      first_name VARCHAR(50),
+      last_name VARCHAR(50),
+      PRIMARY KEY(id)
+    );
+    ```
+  - `ALTER TABLE`: changes an **existing table.** *For example:*
+
+    ```sql
+    ALTER TABLE employee DROP COLUMN oops;
+    ```
+  - `DROP TABLE`: deletes a table. *For example:*
+
+    ```sql
+    DROP TABLE employee;
+    ```
+- `ALTER TABLE` let us **change the design (schema)** of an **existing table:**
+  - add or remove columns. *For example:*
+
+    ```sql
+    -- add email, salary, hire_date columns
+    ALTER TABLE employee
+    ADD COLUMN email VARCHAR(100),
+    ADD COLUMN salary NUMERIC(10, 2),
+    ADD COLUMN hire_date DATE;
+
+    -- drop opps column
+    ALTER TABLE employee DROP COLUMN oops;
+    ```
+  - change column definitions. *For example:*
+
+    ```sql
+    ALTER TABLE employee ALTER COLUMN email TYPE VARCHAR(255);
+    ```
+  - rename column or the table. *For example:*
+
+    ```sql
+    -- rename a column
+    ALTER TABLE employee RENAME COLUMN first_name TO given_name;
+
+    -- rename the table
+    ALTER TABLE employee RENAME TO staff;
+    ```
+  - add or remove constraints such as `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, or `CHECK`. *For example:*
+
+    ```sql
+    -- set a NOT NULL constraint
+    ALTER TABLE staff
+    ALTER COLUMN salary SET NOT NULL;
+
+    -- remove a NOT NULL constraint
+    ALTER TABLE staff
+    ALTER COLUMN salary DROP NOT NULL;
+
+    -- set a DEFAULT value
+    ALTER TABLE staff
+    ALTER COLUMN salary SET DEFAULT 5000;
+
+    -- remove a DEFAULT value
+    ALTER TABLE staff
+    ALTER COLUMN salary DROP DEFAULT;
+
+    -- add a UNIQUE constraint
+    ALTER TABLE staff
+    ADD CONSTRAINT unique_email UNIQUE (email);
+
+    -- add a CHECK constraint
+    ALTER TABLE staff
+    ADD CONSTRAINT positive_salary
+    CHECK (salary > 0);
+
+    -- drop a constraint
+    ALTER TABLE staff
+    DROP CONSTRAINT unique_email;
+
+    -- add a FOREIGN KEY
+    ALTER TABLE staff
+    ADD COLUMN department_id INTEGER,
+    ADD CONSTRAINT fk_department FOREIGN KEY (department_id) REFERENCES department(id);
+
+    -- add a PRIMARY KEY
+    ALTER TABLE project
+    ADD PRIMARY KEY (id);
+
+    -- drop the PRIMARY KEY
+    ALTER TABLE project
+    DROP CONSTRAINT project_pkey;
+    ```
+- **Read and Execute** SQL commands **from a file:** The `psql` command `\i` allows to execute SQL commands from a text file. *For example:*
+
+  ```cmd
+  postgres=# \i sample_data.sql
+  ```
 
 ### Dates
 - `UTC` (**Coordinated Universal Time**) is the world's primary time standard. It serves as the reference point for time zones around the globe.
