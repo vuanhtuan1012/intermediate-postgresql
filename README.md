@@ -27,7 +27,8 @@
   - `ALTER TABLE`: changes an **existing table.** *For example:*
 
     ```sql
-    ALTER TABLE employee DROP COLUMN oops;
+    ALTER TABLE employee
+    DROP COLUMN oops;
     ```
   - `DROP TABLE`: deletes a table. *For example:*
 
@@ -45,21 +46,25 @@
     ADD COLUMN hire_date DATE;
 
     -- drop opps column
-    ALTER TABLE employee DROP COLUMN oops;
+    ALTER TABLE employee
+    DROP COLUMN oops;
     ```
   - change column definitions. *For example:*
 
     ```sql
-    ALTER TABLE employee ALTER COLUMN email TYPE VARCHAR(255);
+    ALTER TABLE employee
+    ALTER COLUMN email TYPE VARCHAR(255);
     ```
   - rename column or the table. *For example:*
 
     ```sql
     -- rename a column
-    ALTER TABLE employee RENAME COLUMN first_name TO given_name;
+    ALTER TABLE employee
+    RENAME COLUMN first_name TO given_name;
 
     -- rename the table
-    ALTER TABLE employee RENAME TO staff;
+    ALTER TABLE employee
+    RENAME TO staff;
     ```
   - add or remove constraints such as `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, or `CHECK`. *For example:*
 
@@ -84,10 +89,17 @@
     ALTER TABLE staff
     ADD CONSTRAINT unique_email UNIQUE (email);
 
+    -- another way to add a UNIQUE constraint
+    ALTER TABLE staff
+    ADD UNIQUE (email);
+
     -- add a CHECK constraint
     ALTER TABLE staff
-    ADD CONSTRAINT positive_salary
-    CHECK (salary > 0);
+    ADD CONSTRAINT positive_salary CHECK (salary > 0);
+
+    -- another way to add a CHECK constraint
+    ALTER TABLE staff
+    ADD CHECK (salary > 0);
 
     -- drop a constraint
     ALTER TABLE staff
@@ -96,7 +108,12 @@
     -- add a FOREIGN KEY
     ALTER TABLE staff
     ADD COLUMN department_id INTEGER,
-    ADD CONSTRAINT fk_department FOREIGN KEY (department_id) REFERENCES department(id);
+    ADD CONSTRAINT fk_department FOREIGN KEY (department_id) REFERENCES department(id) ON DELETE CASCADE;
+
+    -- another way to add a FOREIGN KEY
+    ALTER TABLE staff
+    ADD COLUMN department_id INTEGER
+    ADD FOREIGN KEY (department_id) REFERENCES department(id) ON DELETE CASCADE;
 
     -- add a PRIMARY KEY
     ALTER TABLE project
@@ -106,6 +123,10 @@
     ALTER TABLE project
     DROP CONSTRAINT project_pkey;
     ```
+  - **Note:**
+    - use the `psql` command `\d+ table_name` to see constraint names on a table.
+    - `nullable` and `default` are attributes of a column, so we can use `SET NOT NULL`, `DROP NOT NULL`, `SET DEFAULT`, `DROP DEFAULT` on a column.
+    - for other constraints (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`) we have to use `ADD` or `ADD CONSTRAINT`.
 - **Read and Execute** SQL commands **from a file:** The `psql` command `\i` allows to execute SQL commands from a text file. *For example:*
 
   ```cmd
